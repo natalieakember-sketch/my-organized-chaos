@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Organized Chaos</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #fdf6ee;
+    --warm-white: #fff9f3;
+    --terracotta: #c96a3f;
+    --terracotta-light: #e8926a;
+    --terracotta-pale: #f5e0d6;
+    --sage: #7a9e7e;
+    --sage-light: #a8c4aa;
+    --sage-pale: #deeede;
+    --dusty-rose: #c47a85;
+    --rose-pale: #f5dde0;
+    --gold: #c9a84c;
+    --gold-pale: #f5edcf;
+    --slate: #5a5a6a;
+    --slate-light: #8a8a9a;
+    --dark: #2e2e3a;
+    --shadow: rgba(90,60,40,0.10);
+    --shadow-md: rgba(90,60,40,0.16);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--dark);
+    min-height: 100vh;
+  }
+
+  /* ---- BACKGROUND TEXTURE ---- */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(ellipse 80% 60% at 10% 0%, rgba(201,106,63,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 90% 100%, rgba(122,158,126,0.08) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ---- HEADER ---- */
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 28px 32px 20px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(201,106,63,0.15);
+    background: var(--warm-white);
+  }
+
+  .header-left h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.9rem;
+    color: var(--dark);
+    line-height: 1.1;
+  }
+  .header-left h1 span { color: var(--terracotta); font-style: italic; }
+  .header-left p {
+    font-size: 0.82rem;
+    color: var(--slate-light);
+    margin-top: 3px;
+    font-weight: 300;
+    letter-spacing: 0.02em;
+  }
+
+  .today-pill {
+    background: var(--terracotta-pale);
+    color: var(--terracotta);
+    font-size: 0.78rem;
+    font-weight: 500;
+    padding: 5px 14px;
+    border-radius: 20px;
+    letter-spacing: 0.03em;
+  }
+
+  /* ---- LAYOUT ---- */
+  .app {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 0;
+    min-height: calc(100vh - 80px);
+  }
+
+  /* ---- SIDEBAR ---- */
+  .sidebar {
+    background: var(--warm-white);
+    border-right: 1px solid rgba(201,106,63,0.13);
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .sidebar-section-label {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--slate-light);
+    font-weight: 500;
+    padding: 10px 10px 4px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: 400;
+    color: var(--slate);
+    transition: all 0.18s;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+  }
+  .nav-item .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .nav-item .badge {
+    margin-left: auto;
+    font-size: 0.72rem;
+    background: rgba(90,90,106,0.12);
+    color: var(--slate);
+    padding: 1px 7px;
+    border-radius: 10px;
+  }
+  .nav-item:hover { background: var(--terracotta-pale); color: var(--terracotta); }
+  .nav-item.active { background: var(--terracotta-pale); color: var(--terracotta); font-weight: 500; }
+  .nav-item.active .badge { background: rgba(201,106,63,0.2); color: var(--terracotta); }
+
+  .divider { height: 1px; background: rgba(201,106,63,0.1); margin: 8px 0; }
+
+  /* ---- MAIN ---- */
+  .main {
+    padding: 24px 28px;
+    overflow-y: auto;
+  }
+
+  /* ---- SUMMARY BAR ---- */
+  .summary-bar {
+    background: white;
+    border-radius: 14px;
+    padding: 14px 22px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    box-shadow: 0 2px 10px var(--shadow);
+    flex-wrap: wrap;
+  }
+  .summary-item { display: flex; flex-direction: column; gap: 1px; }
+  .summary-item .num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: var(--terracotta);
+    line-height: 1;
+  }
+  .summary-item .lbl {
+    font-size: 0.72rem;
+    color: var(--slate-light);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+  .summary-divider { width: 1px; height: 32px; background: rgba(201,106,63,0.15); flex-shrink: 0; }
+
+  /* ---- SECTION TITLE ---- */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    color: var(--dark);
+  }
+  .add-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--terracotta);
+    color: white;
+    border: none;
+    border-radius: 20px;
+    padding: 7px 16px;
+    font-size: 0.82rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s;
+    box-shadow: 0 2px 8px rgba(201,106,63,0.3);
+  }
+  .add-btn:hover { background: var(--terracotta-light); transform: translateY(-1px); }
+
+  /* ---- TRANSITION CARDS (Big Life Areas) ---- */
+  .transition-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .transition-card {
+    border-radius: 14px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 2px 12px var(--shadow);
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .transition-card:hover { transform: translateY(-2px); box-shadow: 0 6px 22px var(--shadow-md); }
+  .transition-card::before {
+    content: '';
+    position: absolute;
+    top: -20px; right: -20px;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    opacity: 0.15;
+    background: currentColor;
+  }
+
+  .transition-card.moving   { background: var(--sage-pale); color: var(--sage); }
+  .transition-card.newhouse { background: var(--sage-pale); color: var(--sage); }
+  .transition-card.finance { background: var(--gold-pale); color: var(--gold); }
+  .transition-card.wedding  { background: var(--rose-pale); color: var(--dusty-rose); }
+  .transition-card.minimoon { background: var(--rose-pale); color: var(--dusty-rose); }
+
+  .card-emoji { font-size: 1.4rem; margin-bottom: 8px; display: block; }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    color: var(--dark);
+    margin-bottom: 4px;
+  }
+  .card-sub { font-size: 0.78rem; color: var(--slate-light); margin-bottom: 12px; }
+  .progress-bar {
+    height: 5px;
+    background: rgba(0,0,0,0.08);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.5s ease;
+  }
+  .moving .progress-fill, .newhouse .progress-fill { background: var(--sage); }
+  .finance .progress-fill { background: var(--gold); }
+  .wedding .progress-fill, .minimoon .progress-fill { background: var(--dusty-rose); }
+  .progress-label { font-size: 0.72rem; color: var(--slate-light); }
+
+  /* ---- DAILY CHECKLIST ---- */
+  .daily-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+
+  .daily-category {
+    background: white;
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: 0 2px 10px var(--shadow);
+  }
+  .cat-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+  }
+  .cat-icon { font-size: 1.1rem; }
+  .cat-name { font-size: 0.88rem; font-weight: 500; color: var(--dark); }
+  .cat-count { margin-left: auto; font-size: 0.72rem; color: var(--slate-light); }
+
+  .task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px dashed rgba(0,0,0,0.05);
+  }
+  .task-item:last-child { border-bottom: none; }
+
+  .task-checkbox {
+    width: 18px; height: 18px;
+    border-radius: 5px;
+    border: 2px solid var(--terracotta-light);
+    flex-shrink: 0;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: all 0.18s;
+    margin-top: 1px;
+    background: white;
+    position: relative;
+  }
+  .task-checkbox:checked {
+    background: var(--terracotta);
+    border-color: var(--terracotta);
+  }
+  .task-checkbox:checked::after {
+    content: '✓';
+    position: absolute;
+    top: -1px; left: 2px;
+    font-size: 12px;
+    color: white;
+    font-weight: bold;
+  }
+
+  .task-text {
+    flex: 1;
+    font-size: 0.84rem;
+    color: var(--dark);
+    line-height: 1.4;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .task-checkbox:checked ~ .task-text {
+    opacity: 0.45;
+    text-decoration: line-through;
+  }
+
+  .task-due {
+    font-size: 0.7rem;
+    color: var(--slate-light);
+    white-space: nowrap;
+    margin-top: 2px;
+  }
+  .task-due.urgent { color: var(--terracotta); font-weight: 500; }
+
+  /* ---- MODAL ---- */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(46,46,58,0.4);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--warm-white);
+    border-radius: 18px;
+    padding: 28px 28px 24px;
+    width: 420px;
+    max-width: 95vw;
+    box-shadow: 0 20px 60px rgba(46,46,58,0.25);
+    animation: slideUp 0.22s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(16px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .modal h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    margin-bottom: 18px;
+    color: var(--dark);
+  }
+  .form-group { margin-bottom: 14px; }
+  .form-group label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--slate);
+    margin-bottom: 5px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    padding: 9px 13px;
+    border: 1.5px solid rgba(201,106,63,0.25);
+    border-radius: 9px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    color: var(--dark);
+    background: white;
+    outline: none;
+    transition: border-color 0.18s;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus { border-color: var(--terracotta); }
+  .form-group textarea { resize: vertical; min-height: 64px; }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 18px;
+  }
+  .btn-cancel {
+    padding: 8px 18px;
+    border-radius: 20px;
+    border: 1.5px solid rgba(201,106,63,0.3);
+    background: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    color: var(--slate);
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .btn-cancel:hover { background: var(--terracotta-pale); color: var(--terracotta); }
+  .btn-save {
+    padding: 8px 22px;
+    border-radius: 20px;
+    border: none;
+    background: var(--terracotta);
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(201,106,63,0.3);
+    transition: all 0.18s;
+  }
+  .btn-save:hover { background: var(--terracotta-light); transform: translateY(-1px); }
+
+  /* ---- DETAIL PANEL ---- */
+  .detail-panel {
+    display: none;
+  }
+  .detail-panel.open {
+    display: block;
+  }
+
+  /* ---- EMPTY STATE ---- */
+  .empty { color: var(--slate-light); font-size: 0.82rem; padding: 8px 0; font-style: italic; }
+
+  /* ---- MOBILE BOTTOM NAV ---- */
+  .mobile-nav {
+    display: none;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--warm-white);
+    border-top: 1px solid rgba(201,106,63,0.15);
+    z-index: 50;
+    padding: 6px 0 env(safe-area-inset-bottom, 6px);
+  }
+  .mobile-nav-inner {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+  }
+  .mobile-nav-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    background: none;
+    border: none;
+    padding: 6px 12px;
+    cursor: pointer;
+    color: var(--slate-light);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    transition: color 0.18s;
+    min-width: 56px;
+  }
+  .mobile-nav-btn .mnav-icon { font-size: 1.3rem; line-height: 1; }
+  .mobile-nav-btn.active { color: var(--terracotta); }
+  .mobile-fab {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: var(--terracotta);
+    color: white;
+    border: none;
+    font-size: 1.6rem;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 16px rgba(201,106,63,0.4);
+    cursor: pointer;
+    margin-top: -18px;
+    transition: transform 0.18s, background 0.18s;
+    flex-shrink: 0;
+  }
+  .mobile-fab:active { transform: scale(0.93); background: var(--terracotta-light); }
+
+  /* ---- RESPONSIVE ---- */
+  @media (max-width: 700px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .mobile-nav { display: block; }
+    header { padding: 14px 16px 12px; }
+    header h1 { font-size: 1.5rem; }
+    .main {
+      padding: 14px 14px;
+      padding-bottom: 90px; /* space for bottom nav */
+    }
+    .transition-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .daily-grid { grid-template-columns: 1fr; }
+    .summary-bar { gap: 16px; padding: 12px 16px; }
+    .summary-item .num { font-size: 1.25rem; }
+    .task-checkbox { width: 22px; height: 22px; }
+    .add-btn { padding: 7px 13px; font-size: 0.78rem; }
+    .modal { padding: 22px 18px 18px; }
+  }
+  @media (max-width: 400px) {
+    .transition-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>My Organized <span>Chaos</span></h1>
+    <p id="dateLine">Loading...</p>
+  </div>
+  <span class="today-pill" id="todayPill">Today</span>
+</header>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section-label">Views</div>
+    <button class="nav-item active" onclick="showView('overview')">
+      <span class="dot" style="background:var(--terracotta)"></span>
+      Overview
+    </button>
+    <button class="nav-item" onclick="showView('daily')">
+      <span class="dot" style="background:var(--sage)"></span>
+      Daily Life
+    </button>
+    <button class="nav-item" onclick="showView('transitions')">
+      <span class="dot" style="background:var(--dusty-rose)"></span>
+      Big Transitions
+    </button>
+
+    <div class="divider"></div>
+    <div class="sidebar-section-label">Life Areas</div>
+
+    <button class="nav-item" onclick="showView('moving')">
+      <span class="dot" style="background:var(--sage)"></span>
+      Moving Out
+      <span class="badge" id="moving-count">0</span>
+    </button>
+    <button class="nav-item" onclick="showView('newhouse')">
+      <span class="dot" style="background:var(--sage)"></span>
+      New House
+      <span class="badge" id="newhouse-count">0</span>
+    </button>
+    <button class="nav-item" onclick="showView('finance')">
+      <span class="dot" style="background:var(--gold)"></span>
+      Finances
+      <span class="badge" id="finance-count">0</span>
+    </button>
+    <button class="nav-item" onclick="showView('wedding')">
+      <span class="dot" style="background:var(--dusty-rose)"></span>
+      Wedding
+      <span class="badge" id="wedding-count">0</span>
+    </button>
+    <button class="nav-item" onclick="showView('minimoon')">
+      <span class="dot" style="background:var(--dusty-rose)"></span>
+      Mini-Moon
+      <span class="badge" id="minimoon-count">0</span>
+    </button>
+
+    <div class="divider"></div>
+    <div class="sidebar-section-label">Daily</div>
+
+    <button class="nav-item" onclick="showView('kids')">
+      <span class="dot" style="background:#a0aec0"></span>
+      Kids & School
+      <span class="badge" id="kids-count">0</span>
+    </button>
+    <button class="nav-item" onclick="showView('errands')">
+      <span class="dot" style="background:#a0aec0"></span>
+      Appointments & Errands
+      <span class="badge" id="errands-count">0</span>
+    </button>
+    <button class="nav-item" onclick="showView('household')">
+      <span class="dot" style="background:#a0aec0"></span>
+      Household
+      <span class="badge" id="household-count">0</span>
+    </button>
+    <button class="nav-item" onclick="showView('work')">
+      <span class="dot" style="background:#a0aec0"></span>
+      Work & Income
+      <span class="badge" id="work-count">0</span>
+    </button>
+    <button class="nav-item" onclick="showView('meals')">
+      <span class="dot" style="background:#a0aec0"></span>
+      Meals & Groceries
+      <span class="badge" id="meals-count">0</span>
+    </button>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main" id="mainContent">
+    <!-- Rendered by JS -->
+  </main>
+</div>
+
+<!-- ADD TASK MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h2 id="modalTitle">Add a Task</h2>
+    <div class="form-group">
+      <label>Task</label>
+      <input type="text" id="taskInput" placeholder="What needs to get done?" />
+    </div>
+    <div class="form-group">
+      <label>Category</label>
+      <select id="categoryInput">
+        <option value="moving">Moving Out</option>
+        <option value="newhouse">New House</option>
+        <option value="finance">Finances</option>
+        <option value="wedding">Wedding</option>
+        <option value="minimoon">Mini-Moon</option>
+        <option value="kids">Kids & School</option>
+        <option value="errands">Appointments & Errands</option>
+        <option value="household">Household</option>
+        <option value="work">Work & Income</option>
+        <option value="meals">Meals & Groceries</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Due Date (optional)</label>
+      <input type="date" id="dueDateInput" />
+    </div>
+    <div class="form-group">
+      <label>Notes (optional)</label>
+      <textarea id="notesInput" placeholder="Any details..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveTask()">Save Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE BOTTOM NAV -->
+<nav class="mobile-nav">
+  <div class="mobile-nav-inner">
+    <button class="mobile-nav-btn active" id="mnav-overview" onclick="showView('overview')">
+      <span class="mnav-icon">🏠</span>
+      Overview
+    </button>
+    <button class="mobile-nav-btn" id="mnav-transitions" onclick="showView('transitions')">
+      <span class="mnav-icon">🌟</span>
+      Big Life
+    </button>
+    <button class="mobile-fab" onclick="openModal()">+</button>
+    <button class="mobile-nav-btn" id="mnav-daily" onclick="showView('daily')">
+      <span class="mnav-icon">📋</span>
+      Daily
+    </button>
+    <button class="mobile-nav-btn" id="mnav-upcoming" onclick="showView('upcoming')">
+      <span class="mnav-icon">📅</span>
+      Upcoming
+    </button>
+  </div>
+</nav>
+
+<script>
+// ---- DATA ----
+const CATEGORIES = {
+  moving:    { label: 'Moving Out',              emoji: '📦', color: 'sage',      type: 'transition' },
+  newhouse:  { label: 'New House',               emoji: '🏡', color: 'sage',      type: 'transition' },
+  finance:   { label: 'Finances',               emoji: '💛', color: 'gold',      type: 'transition' },
+  wedding:   { label: 'Wedding',                emoji: '💍', color: 'rose',      type: 'transition' },
+  minimoon:  { label: 'Mini-Moon',              emoji: '🌙', color: 'rose',      type: 'transition' },
+  kids:      { label: 'Kids & School',          emoji: '🎒', color: 'slate',     type: 'daily' },
+  errands:   { label: 'Appointments & Errands', emoji: '📋', color: 'slate',     type: 'daily' },
+  household: { label: 'Household',              emoji: '🏠', color: 'slate',     type: 'daily' },
+  work:      { label: 'Work & Income',          emoji: '💼', color: 'slate',     type: 'daily' },
+  meals:     { label: 'Meals & Groceries',      emoji: '🛒', color: 'slate',     type: 'daily' },
+};
+
+
+let tasks = JSON.parse(localStorage.getItem('life-organizer-tasks') || '[]');
+let currentView = 'overview';
+let editingId = null;
+
+function saveTasks() {
+  localStorage.setItem('life-organizer-tasks', JSON.stringify(tasks));
+  updateBadges();
+}
+
+function updateBadges() {
+  Object.keys(CATEGORIES).forEach(cat => {
+    const el = document.getElementById(cat + '-count');
+    if (el) {
+      const active = tasks.filter(t => t.category === cat && !t.done).length;
+      el.textContent = active;
+    }
+  });
+}
+
+function getProgress(cat) {
+  const catTasks = tasks.filter(t => t.category === cat);
+  if (!catTasks.length) return 0;
+  return Math.round((catTasks.filter(t => t.done).length / catTasks.length) * 100);
+}
+
+function formatDate(d) {
+  if (!d) return null;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const due = new Date(d + 'T00:00:00');
+  const diff = Math.round((due - today) / 86400000);
+  if (diff < 0) return { label: 'Overdue', urgent: true };
+  if (diff === 0) return { label: 'Today', urgent: true };
+  if (diff === 1) return { label: 'Tomorrow', urgent: true };
+  if (diff <= 7) return { label: `In ${diff} days`, urgent: false };
+  return { label: due.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), urgent: false };
+}
+
+// ---- RENDER ----
+function render() {
+  const main = document.getElementById('mainContent');
+  if (currentView === 'overview') renderOverview(main);
+  else if (currentView === 'transitions') renderTransitions(main);
+  else if (currentView === 'daily') renderDailyAll(main);
+  else if (currentView === 'upcoming') renderUpcoming(main);
+  else renderCategory(currentView, main);
+  updateBadges();
+}
+
+function renderOverview(main) {
+  const today = new Date();
+
+  // Stats
+  const totalActive = tasks.filter(t => !t.done).length;
+  const totalDone = tasks.filter(t => t.done).length;
+  const now = new Date(); now.setHours(0,0,0,0);
+  const weekEnd = new Date(now); weekEnd.setDate(now.getDate() + 7);
+  const dueThisWeek = tasks.filter(t => !t.done && t.dueDate && new Date(t.dueDate + 'T00:00:00') <= weekEnd).length;
+  const overdue = tasks.filter(t => !t.done && t.dueDate && new Date(t.dueDate + 'T00:00:00') < now).length;
+
+  // Upcoming tasks (next 7 days)
+  const upcoming = tasks.filter(t => !t.done && t.dueDate).sort((a,b) => a.dueDate.localeCompare(b.dueDate)).slice(0,5);
+
+  main.innerHTML = `
+    <div class="summary-bar">
+      <div class="summary-item">
+        <span class="num">${totalActive}</span>
+        <span class="lbl">Tasks remaining</span>
+      </div>
+      <div class="summary-divider"></div>
+      <div class="summary-item">
+        <span class="num">${dueThisWeek}</span>
+        <span class="lbl">Due this week</span>
+      </div>
+      ${overdue ? `<div class="summary-divider"></div>
+      <div class="summary-item">
+        <span class="num" style="color:var(--terracotta)">${overdue}</span>
+        <span class="lbl" style="color:var(--terracotta)">Overdue</span>
+      </div>` : ''}
+      <div class="summary-divider"></div>
+      <div class="summary-item">
+        <span class="num" style="color:var(--sage)">${totalDone}</span>
+        <span class="lbl">Completed</span>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <h2 class="section-title">Big Life Transitions</h2>
+      <button class="add-btn" onclick="openModal('moving')">+ Add Task</button>
+    </div>
+    <div class="transition-grid">
+      ${renderTransitionCards()}
+    </div>
+
+    <div class="section-header" style="margin-top:8px">
+      <h2 class="section-title">Today's Daily Life</h2>
+    </div>
+    <div class="daily-grid">
+      ${['kids','errands','household','work','meals'].map(cat => renderDailyCategoryCard(cat)).join('')}
+    </div>
+
+    ${upcoming.length ? `
+    <div class="section-header" style="margin-top:24px">
+      <h2 class="section-title">Coming Up Soon</h2>
+    </div>
+    <div style="background:white;border-radius:14px;padding:16px 20px;box-shadow:0 2px 10px var(--shadow)">
+      ${upcoming.map(t => {
+        const d = formatDate(t.dueDate);
+        const cat = CATEGORIES[t.category];
+        return `<div class="task-item">
+          <input type="checkbox" class="task-checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')">
+          <div style="flex:1">
+            <div class="task-text" style="display:inline">${t.text}</div>
+            <span style="font-size:0.72rem;color:var(--slate-light);margin-left:6px">${cat.emoji} ${cat.label}</span>
+          </div>
+          ${d ? `<span class="task-due ${d.urgent ? 'urgent' : ''}">${d.label}</span>` : ''}
+        </div>`;
+      }).join('')}
+    </div>` : ''}
+  `;
+}
+
+function renderTransitionCards() {
+  return ['moving','newhouse','finance','wedding','minimoon'].map(cat => {
+    const c = CATEGORIES[cat];
+    const prog = getProgress(cat);
+    const active = tasks.filter(t => t.category === cat && !t.done).length;
+    return `<div class="transition-card ${cat}" onclick="showView('${cat}')">
+      <span class="card-emoji">${c.emoji}</span>
+      <div class="card-title">${c.label}</div>
+      <div class="card-sub">${active} task${active !== 1 ? 's' : ''} remaining</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${prog}%"></div></div>
+      <div class="progress-label">${prog}% complete</div>
+    </div>`;
+  }).join('');
+}
+
+function renderDailyCategoryCard(cat) {
+  const c = CATEGORIES[cat];
+  const catTasks = tasks.filter(t => t.category === cat && !t.done);
+  return `<div class="daily-category">
+    <div class="cat-header">
+      <span class="cat-icon">${c.emoji}</span>
+      <span class="cat-name">${c.label}</span>
+      <span class="cat-count">${catTasks.length} left</span>
+    </div>
+    ${catTasks.length ? catTasks.slice(0,3).map(t => renderTaskRow(t)).join('') : '<div class="empty">Nothing pending 🎉</div>'}
+    ${catTasks.length > 3 ? `<div style="font-size:0.75rem;color:var(--terracotta);margin-top:6px;cursor:pointer" onclick="showView('${cat}')">+ ${catTasks.length-3} more</div>` : ''}
+  </div>`;
+}
+
+function renderTransitions(main) {
+  main.innerHTML = `
+    <div class="section-header">
+      <h2 class="section-title">Big Life Transitions</h2>
+      <button class="add-btn" onclick="openModal()">+ Add Task</button>
+    </div>
+    <div class="transition-grid">${renderTransitionCards()}</div>
+    <div style="margin-top:24px">
+      ${['moving','newhouse','finance','wedding','minimoon'].map(cat => renderFullCategory(cat)).join('')}
+    </div>
+  `;
+}
+
+function renderDailyAll(main) {
+  main.innerHTML = `
+    <div class="section-header">
+      <h2 class="section-title">Daily Life</h2>
+      <button class="add-btn" onclick="openModal()">+ Add Task</button>
+    </div>
+    <div class="daily-grid">
+      ${['kids','errands','household','work','meals'].map(cat => renderFullCategoryCard(cat)).join('')}
+    </div>
+  `;
+}
+
+function renderCategory(cat, main) {
+  const c = CATEGORIES[cat];
+  main.innerHTML = `
+    <div class="section-header">
+      <h2 class="section-title">${c.emoji} ${c.label}</h2>
+      <button class="add-btn" onclick="openModal('${cat}')">+ Add Task</button>
+    </div>
+    ${renderFullCategory(cat)}
+  `;
+}
+
+function renderFullCategory(cat) {
+  const c = CATEGORIES[cat];
+  const catTasks = tasks.filter(t => t.category === cat);
+  const active = catTasks.filter(t => !t.done);
+  const done = catTasks.filter(t => t.done);
+  const prog = getProgress(cat);
+  return `
+    <div style="background:white;border-radius:14px;padding:18px 20px;box-shadow:0 2px 10px var(--shadow);margin-bottom:16px">
+      <div class="cat-header">
+        <span class="cat-icon">${c.emoji}</span>
+        <span class="cat-name" style="font-size:1rem">${c.label}</span>
+        <span class="cat-count">${prog}% done</span>
+      </div>
+      ${active.length ? active.map(t => renderTaskRow(t)).join('') : '<div class="empty">All clear! 🎉</div>'}
+      ${done.length ? `<div style="margin-top:12px;padding-top:10px;border-top:1px dashed rgba(0,0,0,0.07)">
+        <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--slate-light);margin-bottom:6px">Done</div>
+        ${done.map(t => renderTaskRow(t)).join('')}
+      </div>` : ''}
+    </div>
+  `;
+}
+
+function renderFullCategoryCard(cat) {
+  const c = CATEGORIES[cat];
+  const catTasks = tasks.filter(t => t.category === cat);
+  const active = catTasks.filter(t => !t.done);
+  const done = catTasks.filter(t => t.done);
+  return `
+    <div class="daily-category">
+      <div class="cat-header">
+        <span class="cat-icon">${c.emoji}</span>
+        <span class="cat-name">${c.label}</span>
+        <button style="margin-left:auto;background:none;border:none;color:var(--terracotta);font-size:0.8rem;cursor:pointer;font-family:inherit" onclick="openModal('${cat}')">+ Add</button>
+      </div>
+      ${active.length ? active.map(t => renderTaskRow(t)).join('') : '<div class="empty">Nothing pending 🎉</div>'}
+      ${done.length ? `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(0,0,0,0.07)">
+        ${done.map(t => renderTaskRow(t)).join('')}
+      </div>` : ''}
+    </div>
+  `;
+}
+
+function renderTaskRow(t) {
+  const d = t.dueDate ? formatDate(t.dueDate) : null;
+  return `<div class="task-item">
+    <input type="checkbox" class="task-checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')">
+    <div style="flex:1;min-width:0">
+      <div class="task-text" style="opacity:${t.done ? 0.4 : 1};text-decoration:${t.done ? 'line-through' : 'none'}">${t.text}</div>
+      ${t.notes ? `<div style="font-size:0.72rem;color:var(--slate-light);margin-top:1px">${t.notes}</div>` : ''}
+    </div>
+    ${d ? `<span class="task-due ${d.urgent && !t.done ? 'urgent' : ''}">${d.label}</span>` : ''}
+    <button onclick="deleteTask('${t.id}')" style="background:none;border:none;color:var(--slate-light);font-size:0.9rem;cursor:pointer;padding:0 0 0 6px;opacity:0.5;transition:opacity 0.2s" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.5">✕</button>
+  </div>`;
+}
+
+// ---- TASK ACTIONS ----
+function toggleTask(id) {
+  const t = tasks.find(t => t.id === id);
+  if (t) { t.done = !t.done; saveTasks(); render(); }
+}
+function deleteTask(id) {
+  tasks = tasks.filter(t => t.id !== id);
+  saveTasks(); render();
+}
+
+// ---- MODAL ----
+function openModal(cat) {
+  document.getElementById('modalTitle').textContent = 'Add a Task';
+  document.getElementById('taskInput').value = '';
+  document.getElementById('notesInput').value = '';
+  document.getElementById('dueDateInput').value = '';
+  if (cat) document.getElementById('categoryInput').value = cat;
+  document.getElementById('modalOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('taskInput').focus(), 80);
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+function saveTask() {
+  const text = document.getElementById('taskInput').value.trim();
+  if (!text) return;
+  tasks.push({
+    id: Date.now().toString(),
+    text,
+    category: document.getElementById('categoryInput').value,
+    dueDate: document.getElementById('dueDateInput').value || null,
+    notes: document.getElementById('notesInput').value.trim() || null,
+    done: false,
+    created: new Date().toISOString(),
+  });
+  saveTasks(); closeModal(); render();
+}
+document.getElementById('modalOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+document.getElementById('taskInput').addEventListener('keydown', e => { if (e.key === 'Enter') saveTask(); });
+
+// ---- NAVIGATION ----
+function showView(view) {
+  currentView = view;
+  // Desktop sidebar
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  // Mobile bottom nav
+  ['overview','transitions','daily','upcoming'].forEach(v => {
+    const el = document.getElementById('mnav-' + v);
+    if (el) el.classList.toggle('active', v === view);
+  });
+  render();
+}
+
+function renderUpcoming(main) {
+  const now = new Date(); now.setHours(0,0,0,0);
+  const all = tasks.filter(t => !t.done && t.dueDate).sort((a,b) => a.dueDate.localeCompare(b.dueDate));
+  const overdue = all.filter(t => new Date(t.dueDate + 'T00:00:00') < now);
+  const upcoming = all.filter(t => new Date(t.dueDate + 'T00:00:00') >= now);
+  const noDue = tasks.filter(t => !t.done && !t.dueDate);
+
+  main.innerHTML = `
+    <div class="section-header">
+      <h2 class="section-title">📅 Upcoming</h2>
+      <button class="add-btn" onclick="openModal()">+ Add Task</button>
+    </div>
+    ${overdue.length ? `
+      <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--terracotta);margin-bottom:8px;font-weight:500">⚠️ Overdue</div>
+      <div style="background:white;border-radius:14px;padding:14px 18px;box-shadow:0 2px 10px var(--shadow);margin-bottom:16px">
+        ${overdue.map(t => renderTaskRow(t)).join('')}
+      </div>` : ''}
+    ${upcoming.length ? `
+      <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--slate-light);margin-bottom:8px;font-weight:500">Coming up</div>
+      <div style="background:white;border-radius:14px;padding:14px 18px;box-shadow:0 2px 10px var(--shadow);margin-bottom:16px">
+        ${upcoming.map(t => renderTaskRow(t)).join('')}
+      </div>` : ''}
+    ${noDue.length ? `
+      <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--slate-light);margin-bottom:8px;font-weight:500">No due date</div>
+      <div style="background:white;border-radius:14px;padding:14px 18px;box-shadow:0 2px 10px var(--shadow);margin-bottom:16px">
+        ${noDue.map(t => renderTaskRow(t)).join('')}
+      </div>` : ''}
+    ${!all.length && !noDue.length ? '<div class="empty" style="text-align:center;padding:40px 0">You\'re all caught up! 🎉</div>' : ''}
+  `;
+}
+
+// ---- INIT ----
+function init() {
+  const today = new Date();
+  document.getElementById('dateLine').textContent = today.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+  document.getElementById('todayPill').textContent = today.toLocaleDateString('en-US', { month:'short', day:'numeric' });
+  render();
+}
+init();
+</script>
+</body>
+</html>
